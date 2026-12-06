@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+*.iml
+.DS_Store
+.vercel/
+# third-party test photos stay local (licences vary)
+test/photos/
