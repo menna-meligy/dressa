@@ -1,4 +1,4 @@
-# Dressa (دريسا)
+# Dressa
 
 Your closet, styled for your day, your trips and your shopping.
 A Flutter app for phones, with a web preview. Formerly "Prête".

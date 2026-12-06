@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../brand.dart';
-import '../theme/app_colors.dart';
 import 'hanger_mark.dart';
 
 /// The wordmark: the hanger, then the name in Latin and in Arabic. The
@@ -14,17 +13,11 @@ class Wordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final t = Theme.of(context).textTheme;
     final latin = t.displayLarge!.copyWith(
       fontSize: size,
       height: 1.2,
       letterSpacing: -size * 0.02,
-    );
-    final arabic = t.titleMedium!.copyWith(
-      fontSize: size * 0.72,
-      height: 1.2,
-      color: c.inkSoft,
     );
     return Semantics(
       label: Brand.name,
@@ -38,8 +31,6 @@ class Wordmark extends StatelessWidget {
               HangerMark(size: size * 1.05),
               SizedBox(width: size * 0.18),
               Text(Brand.name.toLowerCase(), style: latin),
-              SizedBox(width: size * 0.28),
-              Text(Brand.arabic, style: arabic),
             ],
           ),
         ),

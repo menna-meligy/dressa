@@ -1,0 +1,35 @@
+name: factory
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "0 6 * * *" }]   # daily scan
+  workflow_dispatch:
+    inputs:
+      heal: { description: "Run model healing (needs ANTHROPIC_API_KEY secret)", type: boolean, default: false }
+permissions: { contents: write, pull-requests: write }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - name: Factory scan (analyze, tests, fit evals; no models)
+        working-directory: factory
+        run: python3 -m dressa_factory scan
+  heal:
+    needs: scan
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.heal && needs.scan.result == 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - name: Factory heal (models fix in a worktree, verifiers + reviewer gate, branch pushed for human merge)
+        working-directory: factory
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: python3 -m dressa_factory heal
+      - name: Push factory/* branches (never main)
+        run: git push origin 'refs/heads/factory/*' || true

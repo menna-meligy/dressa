@@ -1,4 +1,4 @@
-# Talla (طلّة): launch status
+# Dressa: launch status
 
 First written 12 November 2026, when the app was called Prête. The
 newest update is at the bottom and replaces anything above it that it
@@ -73,7 +73,7 @@ SDK, so there has been no iOS or Android build at all.
 
 ## Questions for you
 
-1. **Name.** Stay with Prête or switch to Talla (طلّة)? The research
+1. **Name.** Stay with Prête or switch to Talla? The research
    found Talla cleaner for an English and Arabic launch; Prête has no
    "p" in Arabic and reads as "priest" in Italian without the accent.
 2. **Arabic wording.** Please read through `lib/l10n/strings_ar.dart`.
@@ -168,7 +168,7 @@ a 300-piece closet and 126 ms for 1,000.
 
 ## Update, 20 November: Talla, trips, shop check, morning message, live mirror
 
-**Name and look.** The app is now **Talla (طلّة)**. The name is in one
+**Name and look.** The app is now **Talla**. The name is in one
 file, `lib/brand.dart`. New palette (paper, ink, fired-clay red), rounder
 cards, a wordmark in both scripts, a large weather card on Today, five
 tabs (Today, Closet, Mirror, Trips, Shop) and new icons. Phone display
@@ -250,7 +250,7 @@ with it. 190 automated tests pass.
 - Questions 2 to 5 above are still open. Question 1 (the name) is
   answered.
 
-## Update, 22 November: renamed to Dressa (دريسا)
+## Update, 22 November: renamed to Dressa
 
 The app is now **Dressa**. Menna chose it after several rounds: she
 wanted a name that is global, easy to say, and has a hanger in the logo.
