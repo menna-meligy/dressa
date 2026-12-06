@@ -1,0 +1,14 @@
+{
+  "name": "heal",
+  "description": "scan -> triage -> plan -> fix (code mode, isolated worktree) -> verify -> independent review -> branch for human merge",
+  "stages": [
+    {"id": "scan",   "kind": "deterministic", "does": "flutter analyze + flutter test + fit evals on a clean checkout; every failure becomes an Issue with evidence"},
+    {"id": "triage", "kind": "llm", "role": "scout",   "does": "dedupe and rank issues; cheap model, never edits code"},
+    {"id": "plan",   "kind": "llm", "role": "planner", "does": "write a task spec: files in scope, invariant to restore, test that must pass"},
+    {"id": "fix",    "kind": "llm", "role": "worker",  "mode": "code", "does": "write short Python against dressa_tools in a git worktree; only printed output returns to the model"},
+    {"id": "verify", "kind": "deterministic", "does": "diff allowlist + size cap, analyze clean, full tests, evals not worse than baseline, tests run twice (flake guard)"},
+    {"id": "review", "kind": "llm", "role": "reviewer", "does": "different model reads diff + evidence, answers a JSON verdict; reject on scope creep or test weakening"},
+    {"id": "publish","kind": "deterministic", "does": "commit on branch factory/<id>; never touches main; report written to factory/runs/"}
+  ],
+  "on_failure": "structured feedback (failing output tail) goes back to the fix stage; after max attempts escalate worker model once, then file an unresolved report"
+}

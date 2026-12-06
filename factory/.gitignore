@@ -1,0 +1,4 @@
+.worktrees/
+runs/
+*.plist
+__pycache__/

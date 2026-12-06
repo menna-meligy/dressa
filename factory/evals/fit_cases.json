@@ -1,0 +1,10 @@
+{
+  "_doc": "Golden poses for the try-on fit eval. Invariants, not pixel values, so they survive tuning. Add a case whenever a real photo mis-fits.",
+  "poses": {
+    "standing":   {"ls": [0.60, 0.30], "rs": [0.40, 0.30], "lh": [0.56, 0.55], "rh": [0.44, 0.55], "la": [0.55, 0.90], "ra": [0.45, 0.90]},
+    "far_away":   {"ls": [0.54, 0.40], "rs": [0.46, 0.40], "lh": [0.52, 0.55], "rh": [0.48, 0.55], "la": [0.52, 0.72], "ra": [0.48, 0.72]},
+    "off_centre": {"ls": [0.85, 0.28], "rs": [0.65, 0.28], "lh": [0.81, 0.53], "rh": [0.69, 0.53], "la": [0.80, 0.88], "ra": [0.70, 0.88]},
+    "no_ankles":  {"ls": [0.60, 0.30], "rs": [0.40, 0.30], "lh": [0.56, 0.60], "rh": [0.44, 0.60]}
+  },
+  "categories": ["top", "dress", "outerwear", "bottom"]
+}

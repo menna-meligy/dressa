@@ -1,0 +1,14 @@
+{
+  "_comment": "Model ids are the only place models are named. Roles use DIFFERENT models on purpose: the one that writes a fix never judges it.",
+  "models": {
+    "scout":    "claude-haiku-5-5",
+    "planner":  "claude-fable-5-2",
+    "worker":   "claude-sonnet-5-5",
+    "worker_escalation": "claude-fable-5-2",
+    "reviewer": "claude-fable-5-2"
+  },
+  "budget": { "max_attempts_per_issue": 3, "max_turns_per_attempt": 8, "max_diff_lines": 120, "max_issues_per_run": 3, "max_output_tokens": 4096 },
+  "paths": { "writable": ["lib/", "test/"], "forbidden": ["pubspec.yaml", "pubspec.lock", "ios/", "android/", "web/", ".git", "factory/", ".env"] },
+  "triggers": { "pre_commit": ["analyze", "evals"], "scan_interval_minutes": 60, "watch_debounce_seconds": 5, "auto_heal": false },
+  "commands": { "analyze": ["flutter", "analyze", "--no-pub", "--no-fatal-infos"], "test": ["flutter", "test", "--no-pub"], "evals": ["flutter", "test", "--no-pub", "test/factory/fit_eval_test.dart"] }
+}
