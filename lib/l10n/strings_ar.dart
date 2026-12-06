@@ -209,7 +209,7 @@ class SAr extends S {
   @override
   String get secBottoms => 'القطع السفلية';
   @override
-  String get secShoesBags => 'الأحذية والحقائب';
+  String get secShoesBags => 'الأحذية والحقائب والإكسسوارات';
   @override
   String get yourWardrobe => 'خزانتكِ';
   @override
@@ -515,6 +515,7 @@ class SAr extends S {
       Category.bottom => 'قطعة سفلية $fem',
       Category.shoes => 'حذاء $masc',
       Category.bag => 'حقيبة $fem',
+      Category.accessory => 'إكسسوار $masc',
     };
   }
 
@@ -811,6 +812,7 @@ class SAr extends S {
     Category.bottom => 'قطعة سفلية',
     Category.shoes => 'حذاء',
     Category.bag => 'حقيبة',
+    Category.accessory => 'إكسسوار',
   };
 
   @override

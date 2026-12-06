@@ -119,7 +119,7 @@ ShopCheck checkPiece(ClosetItem candidate, List<ClosetItem> closet) {
     Category.outerwear => closet.where(
       (i) => i.category == Category.top || i.category == Category.dress,
     ),
-    Category.shoes || Category.bag => closet.where(
+    Category.shoes || Category.bag || Category.accessory => closet.where(
       (i) =>
           i.category == Category.top ||
           i.category == Category.bottom ||

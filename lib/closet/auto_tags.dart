@@ -132,11 +132,6 @@ const _known = <String, AutoTags>{
     Warmth.light,
     Formality.casual,
   ), // vest
-  'n04325704': AutoTags(
-    Category.outerwear,
-    Warmth.light,
-    Formality.dressy,
-  ), // stole
   // Shoes
   'n04120489': AutoTags(
     Category.shoes,
@@ -175,6 +170,63 @@ const _known = <String, AutoTags>{
     Warmth.medium,
     Formality.casual,
   ), // mailbag
+  // Accessories: ties, scarves and wraps, and the small things worn with them.
+  // (ImageNet has no "scarf" class; "stole" and "feather boa" are its scarf-like wraps.)
+  'n04591157': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.smart,
+  ), // Windsor tie
+  'n02883205': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.dressy,
+  ), // bow tie
+  'n02865351': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.smart,
+  ), // bolo tie
+  'n04325704': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.dressy,
+  ), // stole
+  'n03325584': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.dressy,
+  ), // feather boa
+  'n03814906': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.dressy,
+  ), // necklace
+  'n04356056': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.casual,
+  ), // sunglasses
+  'n04355933': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.casual,
+  ), // sunglass
+  'n03124170': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.casual,
+  ), // cowboy hat
+  'n04259630': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.casual,
+  ), // sombrero
+  'n02869837': AutoTags(
+    Category.accessory,
+    Warmth.light,
+    Formality.smart,
+  ), // bonnet
 };
 
 /// Labels that name a fabric, not a garment. They say nothing about
@@ -200,6 +252,7 @@ const _clothingFloor = 0.08;
 AutoTags inferTags(
   List<(String id, double p)> predictions, {
   required double aspect,
+  bool small = false,
 }) {
   final byCategory = <Category, double>{};
   final best = <Category, (AutoTags, double)>{};
@@ -224,7 +277,10 @@ AutoTags inferTags(
   final ranked = byCategory.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
   for (final entry in ranked) {
-    final accessory = entry.key == Category.shoes || entry.key == Category.bag;
+    final accessory =
+        entry.key == Category.shoes ||
+        entry.key == Category.bag ||
+        entry.key == Category.accessory;
     if (entry.value >= (accessory ? _accessoryFloor : _clothingFloor)) {
       return withFabric(best[entry.key]!.$1);
     }
@@ -232,7 +288,11 @@ AutoTags inferTags(
 
   // Shape alone: long and narrow hangs like trousers or a long dress;
   // low and wide sits like shoes; anything else is most often a top.
-  final category = aspect < 0.5
+  // A small, long or flat piece next to bigger ones is a tie or a scarf,
+  // not trousers or shoes.
+  final category = small && (aspect < 0.5 || aspect > 1.9)
+      ? Category.accessory
+      : aspect < 0.5
       ? Category.bottom
       : aspect > 1.9
       ? Category.shoes
@@ -240,4 +300,44 @@ AutoTags inferTags(
   return withFabric(
     AutoTags(category, Warmth.medium, Formality.casual, recognised: false),
   );
+}
+
+/// One piece found in a photo of several: what the classifier and the
+/// shape say, and how big it is next to the others.
+typedef PieceGuess = ({AutoTags tags, double aspect, double area});
+
+/// Settles the categories of pieces unpacked from ONE photo, using the
+/// outfit as a whole. The classifier alone is weak on trousers and
+/// blouses (it has no such labels), so when it recognised nothing:
+///   * the narrowest big piece becomes the bottom (trousers hang long
+///     and narrow) and the widest the top (a blouse is as wide as tall);
+///   * a small piece next to bigger ones is an accessory (tie, scarf).
+/// Pieces the classifier did recognise keep their category.
+List<AutoTags> reconcileOutfit(List<PieceGuess> pieces) {
+  if (pieces.length < 2) return [for (final p in pieces) p.tags];
+  final biggest = pieces.map((p) => p.area).reduce((a, b) => a > b ? a : b);
+  bool isSmall(PieceGuess p) => p.area < biggest * 0.2;
+
+  final out = [for (final p in pieces) p.tags];
+  AutoTags retag(AutoTags t, Category c) =>
+      AutoTags(c, t.warmth, t.formality, recognised: t.recognised);
+
+  final open = <int>[]; // big pieces the classifier knew nothing about
+  for (var i = 0; i < pieces.length; i++) {
+    final p = pieces[i];
+    if (p.tags.recognised) continue;
+    if (isSmall(p)) {
+      out[i] = retag(p.tags, Category.accessory);
+    } else {
+      open.add(i);
+    }
+  }
+  if (open.length >= 2) {
+    open.sort((a, b) => pieces[a].aspect.compareTo(pieces[b].aspect));
+    out[open.first] = retag(out[open.first], Category.bottom);
+    for (final i in open.skip(1)) {
+      out[i] = retag(out[i], Category.top);
+    }
+  }
+  return out;
 }

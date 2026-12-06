@@ -76,6 +76,8 @@ Placement defaultPlacement(Category c) => switch (c) {
   Category.bottom => const Placement(cx: 0.5, top: 0.48, width: 0.44),
   Category.shoes => const Placement(cx: 0.5, top: 0.84, width: 0.34),
   Category.bag => const Placement(cx: 0.80, top: 0.50, width: 0.22),
+  // A tie or scarf sits at the collar.
+  Category.accessory => const Placement(cx: 0.5, top: 0.19, width: 0.20),
 };
 
 /// Back-to-front drawing order, so a coat covers a top and a top covers
@@ -86,6 +88,7 @@ const drawOrder = [
   Category.dress,
   Category.top,
   Category.outerwear,
+  Category.accessory,
   Category.bag,
 ];
 
@@ -225,6 +228,14 @@ Placement placementOnBody(
         cx: w?.dx ?? shoulders.dx + shoulderW,
         top: w?.dy ?? hips.dy,
         width: shoulderW * 0.7,
+      );
+    case Category.accessory:
+      // Ties and scarves hang from the neck, between the shoulders.
+      return Placement(
+        cx: shoulders.dx,
+        top: shoulders.dy - 0.10 * torso,
+        width: shoulderW * 0.55,
+        angle: upper,
       );
   }
 }

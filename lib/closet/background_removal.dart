@@ -203,8 +203,9 @@ CutOut? cutOutFromMask(Uint8List rgba, int width, int height, Uint8List mask) {
 /// Splits a cut-out into its separate pieces: islands of subject with
 /// clear background between them, such as a top and trousers laid side
 /// by side. Returns the pieces left to right; a single-piece photo
-/// returns one. Small islands (a button, a stray shadow) are ignored.
-List<CutOut> splitPieces(CutOut cut) {
+/// returns one. Islands under [minShare] of the biggest one (a button, a
+/// stray shadow) are ignored; lower it to keep small things like a tie.
+List<CutOut> splitPieces(CutOut cut, {double minShare = 0.2}) {
   final w = cut.width, h = cut.height, n = w * h;
   final label = Int32List(n); // 0 = unvisited or background
   final stack = Int32List(n);
@@ -247,11 +248,14 @@ List<CutOut> splitPieces(CutOut cut) {
   }
 
   final largest = areas.reduce((a, b) => a > b ? a : b);
+  // Specks are judged against the frame: 1%, or 0.4% when small pieces
+  // such as a tie were asked for.
+  final speck = minShare < 0.2 ? 0.004 : 0.01;
   // A real piece is at least a fifth the size of the biggest one, and
   // not a speck in the frame.
   final keep = [
     for (var id = 1; id < areas.length; id++)
-      if (areas[id] >= largest * 0.2 && areas[id] >= n * 0.01) id,
+      if (areas[id] >= largest * minShare && areas[id] >= n * speck) id,
   ];
   if (keep.length <= 1) return [cut];
 
@@ -277,6 +281,15 @@ List<CutOut> splitPieces(CutOut cut) {
         return CutOut(rgba: out, width: pw, height: ph);
       }(),
   ];
+}
+
+/// How many solid pixels a cut-out has: its real size, not its box.
+int solidArea(CutOut c) {
+  var n = 0;
+  for (var i = 3; i < c.rgba.length; i += 4) {
+    if (c.rgba[i] >= 128) n++;
+  }
+  return n;
 }
 
 /// True when two pieces are most likely a pair that belongs together,

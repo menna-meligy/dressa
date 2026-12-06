@@ -113,26 +113,50 @@ Future<ProcessedPhoto> processPhoto(
         count: 1,
       ).firstOrNull;
 
-      final parts = splitPieces(cut);
-      if (parts.length > 1) {
-        pair = looksLikePair(parts);
-        for (final part in parts) {
-          final partPalette = topColors(part.rgba, part.width, part.height);
-          pieces.add(
-            ProcessedPhoto(
-              png: png!.buffer.asUint8List(),
-              color: partPalette.firstOrNull ?? 0xFF808080,
-              palette: partPalette,
-              cutPng: await _encodePng(part.rgba, part.width, part.height),
-              cutColor: partPalette.firstOrNull,
-              aspect: width / height,
-              cutAspect: part.width / part.height,
-              tags: inferTags(
-                await classifyClothing(part.rgba, part.width, part.height),
-                aspect: part.width / part.height,
-              ),
+      // Small islands are kept at first: a tie or a scarf is far smaller
+      // than the shirt beside it. Whether each one is a real piece is
+      // decided below, once it has been looked at.
+      final found = splitPieces(cut, minShare: 0.03);
+      if (found.length > 1) {
+        final areas = [for (final f in found) solidArea(f)];
+        final biggest = areas.reduce((a, b) => a > b ? a : b);
+        final guesses = <PieceGuess>[];
+        for (var i = 0; i < found.length; i++) {
+          final f = found[i];
+          guesses.add((
+            tags: inferTags(
+              await classifyClothing(f.rgba, f.width, f.height),
+              aspect: f.width / f.height,
+              small: areas[i] < biggest * 0.2,
             ),
-          );
+            aspect: f.width / f.height,
+            area: areas[i].toDouble(),
+          ));
+        }
+        final settled = reconcileOutfit(guesses);
+        final keep = <int>[
+          for (var i = 0; i < found.length; i++)
+            if (_isRealPiece(areas[i] >= biggest * 0.2, guesses[i], settled[i]))
+              i,
+        ];
+        if (keep.length > 1) {
+          pair = looksLikePair([for (final i in keep) found[i]]);
+          for (final i in keep) {
+            final part = found[i];
+            final partPalette = topColors(part.rgba, part.width, part.height);
+            pieces.add(
+              ProcessedPhoto(
+                png: png!.buffer.asUint8List(),
+                color: partPalette.firstOrNull ?? 0xFF808080,
+                palette: partPalette,
+                cutPng: await _encodePng(part.rgba, part.width, part.height),
+                cutColor: partPalette.firstOrNull,
+                aspect: width / height,
+                cutAspect: part.width / part.height,
+                tags: settled[i],
+              ),
+            );
+          }
         }
       }
     }
@@ -235,4 +259,21 @@ List<int> topColors(Uint8List rgba, int width, int height, {int count = 3}) {
           (sums[e.key]![1] ~/ e.value) << 8 |
           (sums[e.key]![2] ~/ e.value),
   ];
+}
+
+/// Whether an island found in a photo is a piece worth adding. Big ones
+/// always are. A small one counts only if it looks like something small
+/// that is worn: recognised as an accessory, bag or shoe, or an
+/// unrecognised sliver as long and thin as a tie or a scarf. A roundish
+/// blob that nothing recognised is most likely a shadow or a button.
+bool _isRealPiece(bool big, PieceGuess guess, AutoTags settled) {
+  if (big) return true;
+  if (guess.tags.recognised) {
+    return const {
+      Category.accessory,
+      Category.bag,
+      Category.shoes,
+    }.contains(guess.tags.category);
+  }
+  return guess.aspect < 0.5 || guess.aspect > 1.9;
 }

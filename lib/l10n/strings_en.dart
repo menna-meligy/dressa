@@ -125,7 +125,7 @@ class SEn extends S {
   @override
   String get secBottoms => 'Bottoms';
   @override
-  String get secShoesBags => 'Shoes and bags';
+  String get secShoesBags => 'Shoes, bags and accessories';
   @override
   String get yourWardrobe => 'Your wardrobe';
   @override
@@ -364,6 +364,7 @@ class SEn extends S {
       Category.bottom => 'bottoms',
       Category.shoes => 'shoes',
       Category.bag => 'bag',
+      Category.accessory => 'accessory',
     };
     return '${colour(colourName(item.color))} $what';
   }

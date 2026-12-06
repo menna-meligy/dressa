@@ -155,6 +155,7 @@ double bulk(ClosetItem i) => switch (i.category) {
   },
   Category.shoes => 2.5,
   Category.bag => 1.0,
+  Category.accessory => 0.3,
 };
 
 bool _neutral(ClosetItem i) {
@@ -168,6 +169,7 @@ const _packOrder = [
   Category.dress,
   Category.top,
   Category.outerwear,
+  Category.accessory,
   Category.bag,
 ];
 
@@ -209,12 +211,14 @@ PackingPlan planPacking({
     Category.outerwear: 1000,
     Category.shoes: 1000,
     Category.bag: 1000,
+    Category.accessory: 1000,
   };
   // The most of each kind worth carrying.
   final maxKinds = <Category, int>{
     Category.outerwear: carryOn ? 1 : 2,
     Category.shoes: carryOn ? 2 : 3,
     Category.bag: carryOn ? 1 : 2,
+    Category.accessory: carryOn ? 2 : 3,
   };
   final newPiece = carryOn ? 1.6 : 0.9;
 

@@ -25,7 +25,7 @@ final List<_Section> _sections = [
   (title: (s) => s.secBottoms, categories: {Category.bottom}, hanging: true),
   (
     title: (s) => s.secShoesBags,
-    categories: {Category.shoes, Category.bag},
+    categories: {Category.shoes, Category.bag, Category.accessory},
     hanging: false,
   ),
 ];
@@ -326,7 +326,8 @@ void _showPiece(BuildContext context, ClosetItem original) {
                 ),
                 // Only clothes can cover up; shoes and bags aren't asked.
                 if (item.category != Category.shoes &&
-                    item.category != Category.bag) ...[
+                    item.category != Category.bag &&
+                    item.category != Category.accessory) ...[
                   const SizedBox(height: 16),
                   Text(context.s.coverageQ, style: t.bodySmall),
                   chips<Coverage>(

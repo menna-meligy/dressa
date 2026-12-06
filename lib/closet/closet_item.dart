@@ -6,7 +6,8 @@ enum Category {
   outerwear('Outerwear'),
   bottom('Bottom'),
   shoes('Shoes'),
-  bag('Bag');
+  bag('Bag'),
+  accessory('Accessory');
 
   const Category(this.label);
   final String label;

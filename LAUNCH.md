@@ -271,3 +271,19 @@ Fitwise, Stylit, Styla, Looki, Lookit.
 
 190 tests pass. Web preview rebuilt and opened in Chrome. Still nothing
 run on a phone.
+
+## Update, 6 December: outfit photos are unpacked piece by piece, with an Accessory category
+
+- New category **Accessory** (ties, scarves and wraps, necklaces, sunglasses, hats). It shows in the Closet
+  under "Shoes, bags and accessories", is drawn at the collar in the Mirror, and is packed in Trips.
+  Saved closets are unaffected (categories are stored by name).
+- A photo with several pieces is split into islands; **small islands are now kept** (a tie is far smaller than
+  the shirt next to it) and judged one by one. A small piece is kept only if recognised as an accessory, bag or
+  shoe, or if it is long and thin or flat like a tie or scarf. A roundish unknown blob is treated as a shadow.
+- The classifier (ImageNet) has no trousers, blouse or scarf labels, so for a multi-piece photo the pieces are
+  settled together: among unrecognised big pieces the narrowest becomes the bottom and the others tops; a
+  small unrecognised piece becomes an accessory. Recognised pieces keep their category. Bags stay bags.
+- **Not handled:** pieces that touch or overlap (an outfit worn on a body, or laid out overlapping) are still one
+  blob, so they stay one piece. Separating those needs body landmarks and is not built.
+- Tests: `test/outfit_unpack_test.dart`. The rules were checked on synthetic shapes and the existing real-photo
+  tests, not on photos of ties and scarves.
